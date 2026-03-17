@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatBot Partner Platform</title>
+    <!-- Google Fonts for modern typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* Modern App Theme Variables */
+        :root[data-theme="light"] {
+            --primary: #6366f1;
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            --bg-body: #f1f5f9;
+            --bg-shape-1: #e0e7ff;
+            --bg-shape-2: #fae8ff;
+            
+            --card-glass-bg: rgba(255, 255, 255, 0.85);
+            --card-glass-border: rgba(255, 255, 255, 0.4);
+            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+            
+            --text-main: #0f172a;
+            --text-sub: #64748b;
+            
+            --input-bg: #ffffff;
+            --input-border: #cbd5e1;
+            
+            --option-bg: #f8fafc;
+            --option-hover: #ffffff;
+            --option-active-bg: #eef2ff;
+        }
+
+        :root[data-theme="dark"] {
+            --primary: #818cf8;
+            --primary-gradient: linear-gradient(135deg, #818cf8 0%, #d8b4fe 100%);
+            --bg-body: #020617;
+            --bg-shape-1: #1e1b4b;
+            --bg-shape-2: #312e81;
+            
+            --card-glass-bg: rgba(15, 23, 42, 0.75);
+            --card-glass-border: rgba(255, 255, 255, 0.05);
+            --card-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            
+            --input-bg: rgba(30, 41, 59, 0.5);
+            --input-border: #334155;
+            
+            --option-bg: rgba(15, 23, 42, 0.5);
+            --option-hover: rgba(30, 41, 59, 1);
+            --option-active-bg: rgba(49, 46, 129, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-body);
+            overflow-x: hidden;
+            position: relative;
+            padding: 2rem;
+            color: var(--text-main);
+        }
+
+        /* Abstract glowing background shapes */
+        .bg-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .shape-1 {
+            position: absolute;
+            top: -15%;
+            left: -10%;
+            width: 50vw;
+            height: 50vw;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--bg-shape-1) 0%, transparent 60%);
+            animation: float 20s infinite alternate ease-in-out;
+            filter: blur(80px);
+        }
+
+        .shape-2 {
+            position: absolute;
+            bottom: -20%;
+            right: -10%;
+            width: 60vw;
+            height: 60vw;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--bg-shape-2) 0%, transparent 60%);
+            animation: float 25s infinite alternate-reverse ease-in-out;
+            filter: blur(100px);
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(5%, 10%) scale(1.1); }
+            100% { transform: translate(-5%, -5%) scale(0.95); }
+        }
+
+        /* Main Flexbox Container */
+        .main-container {
+            display: flex;
+            width: 100%;
+            max-width: 1100px;
+            min-height: 650px;
+            background: var(--card-glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-glass-border);
+            border-radius: 30px;
+            box-shadow: var(--card-shadow), 0 0 0 1px rgba(255,255,255,0.05) inset;
+            position: relative;
+            z-index: 10;
+            overflow: hidden;
+            /* Flex layout to split illustrations and formal login */
+            flex-direction: row;
+            /* 3D Entry Animation */
+            transform: perspective(1000px) rotateX(2deg) translateY(30px);
+            opacity: 0;
+            animation: popOutIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes popOutIn {
+            100% { transform: perspective(1000px) rotateX(0) translateY(0); opacity: 1; }
+        }
+
+        /* Left Side: Brand Story Panel */
+        .visual-panel {
+            flex: 1;
+            position: relative;
+            padding: 4rem 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.1);
+            border-right: 1px solid var(--card-glass-border);
+            overflow: hidden;
+            color: var(--text-main);
+        }
+
+        /* Moving Black Noise Grain Background */
+        .visual-panel::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.15;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            animation: noise-move 0.8s steps(4) infinite;
+        }
+
+        [data-theme="dark"] .visual-panel::before {
+            opacity: 0.08;
+            filter: invert(1); /* White grain for dark mode */
+        }
+
+        @keyframes noise-move {
+            0% { transform: translate(0, 0); }
+            10% { transform: translate(-5%, -5%); }
+            20% { transform: translate(-10%, 5%); }
+            30% { transform: translate(5%, -10%); }
+            40% { transform: translate(-5%, 15%); }
+            50% { transform: translate(-10%, 5%); }
+            60% { transform: translate(15%, 0); }
+            70% { transform: translate(0, 15%); }
+            80% { transform: translate(3%, 35%); }
+            90% { transform: translate(-10%, 10%); }
+            100% { transform: translate(0, 0); }
+        }
+
+        /* Soft gradient overlay to blend the grain */
+        .visual-panel::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.03) 100%);
+            z-index: 2;
+        }
+
+        .visual-content {
+            position: relative;
+            z-index: 10;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-logo {
+            width: 220px;
+            max-width: 80%;
+            height: auto;
+            margin: 0 auto 3rem auto;
+            display: block; /* Centering */
+            border: none;
+            outline: none;
+            animation: brand-hover 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes brand-hover {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-12px); }
+        }
+
+        /* Adjust logo appearance in dark theme if needed */
+        [data-theme="dark"] .brand-logo {
+            filter: invert(1) hue-rotate(180deg) brightness(1.2);
+        }
+
+        .typography-featured h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 300; /* Ultra-light for elegance */
+            line-height: 1.25;
+            margin-bottom: 1.2rem;
+            letter-spacing: -0.01em;
+            color: var(--text-main);
+        }
+
+        .typography-featured h2 strong {
+            font-weight: 600; /* Contrast on key words */
+        }
+
+        .typography-featured p {
+            font-size: 0.95rem; /* Smaller, delicate */
+            color: var(--text-sub);
+            max-width: 85%;
+            margin: 0 auto;
+            line-height: 1.6;
+            font-weight: 300;
+            letter-spacing: 0.02em; /* Wide tracking */
+        }
+
+        .visual-footer {
+            margin-top: auto;
+            position: relative;
+            z-index: 10;
+            padding-top: 3rem;
+        }
+
+        .quote-line {
+            display: inline-block;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-sub);
+            border-bottom: 1px solid var(--primary);
+            padding-bottom: 4px;
+            font-weight: 500;
+        }
+
+        /* Right Side: Interactive Login Form */
+        .form-panel {
+            flex: 1.2;
+            padding: 3.5rem 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .form-header {
+            margin-bottom: 2rem;
+        }
+
+        .form-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-header p {
+            color: var(--text-sub);
+            font-size: 1rem;
+        }
+
+        /* Theme Toggle specific to this layout */
+        .theme-toggle {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            color: var(--text-main);
+            z-index: 20;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            background: var(--option-hover);
+        }
+
+        /* Form Structure & CSS Magic */
+        .inputs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+            margin-left: 0.2rem;
+        }
+
+        .input-group label span {
+            color: var(--text-sub);
+            font-weight: 400;
+            margin-left: 0.25rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: 14px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .input-field::placeholder {
+            color: var(--text-sub);
+            opacity: 0.6;
+        }
+
+        /* Choice Cards (Flex Layout instead of standard select) */
+        .choice-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .choice-card {
+            flex: 1;
+            background: var(--option-bg);
+            border: 2px solid var(--input-border);
+            border-radius: 16px;
+            padding: 1.25rem 1rem;
+            cursor: pointer;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+        }
+
+        .choice-card:hover {
+            transform: translateY(-4px);
+            background: var(--option-hover);
+            border-color: var(--primary);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+        }
+
+        .choice-card.active {
+            background: var(--option-active-bg);
+            border-color: var(--primary);
+        }
+
+        .choice-card .icon {
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: 0.5rem;
+            transition: transform 0.3s bounce;
+        }
+
+        .choice-card:hover .icon {
+            transform: scale(1.1);
+        }
+
+        .choice-card strong {
+            display: block;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        .choice-card span {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            margin-top: 4px;
+        }
+
+        /* Smooth animated button - Minimalist Redesign */
+        .btn-submit {
+            width: 100%;
+            padding: 1.15rem;
+            background: #0f172a; /* Deep matte black/navy */
+            color: #ffffff;
+            border: 1px solid transparent;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-top: 0.5rem;
+            z-index: 1;
+        }
+
+        /* Dark mode minimal button */
+        [data-theme="dark"] .btn-submit {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            box-shadow: none;
+        }
+
+        .btn-submit::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: translateX(-100%);
+            z-index: -1;
+            transition: transform 0.6s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.15);
+            background: #1e293b;
+        }
+
+        [data-theme="dark"] .btn-submit:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 0 20px rgba(255,255,255,0.05);
+        }
+
+        .btn-submit:hover::after {
+            transform: translateX(100%);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit.loading {
+            color: transparent;
+            pointer-events: none;
+        }
+
+        .btn-submit.loading::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 20px; height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { 
+            to { transform: translate(-50%, -50%) rotate(360deg); } 
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 900px) {
+            .main-container {
+                flex-direction: column;
+                max-width: 600px;
+            }
+            .visual-panel {
+                padding: 4rem 2.5rem;
+                border-radius: 30px 30px 0 0;
+                border-right: none;
+                border-bottom: 1px solid var(--card-glass-border);
+            }
+            .typography-featured h2 {
+                font-size: 2.8rem;
+            }
+            .form-panel {
+                padding: 3rem 2.5rem;
+                border-radius: 0 0 30px 30px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .inputs-grid {
+                grid-template-columns: 1fr;
+            }
+            .choice-container {
+                flex-direction: column;
+            }
+            body { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background layers -->
+    <div class="bg-shapes">
+        <div class="shape-1"></div>
+        <div class="shape-2"></div>
+    </div>
+
+    <div class="main-container" id="loginWrapper">
+        <!-- Visual Presentation Side (Left) -->
+        <div class="visual-panel">
+            <div class="visual-content" style="text-align: center; justify-content: center;">
+                <img src="C:\Users\pramo\.gemini\antigravity\brain\2096a4f4-42e8-4dc0-870c-7513e11da725\media__1773727743886.png" alt="Local Saarthi Logo" class="brand-logo">
+                
+                <div class="typography-featured">
+                    <h2>Empower your<br><strong>local</strong> business.</h2>
+                    <p>Connect your domain with AI. Scale locally, reach globally.</p>
+                </div>
+            </div>
+            
+            <div class="visual-footer">
+                <span class="quote-line">Your AI Partner</span>
+            </div>
+        </div>
+
+        <!-- Interactive Form Side (Right) -->
+        <div class="form-panel">
+            
+            <div class="theme-toggle" id="themeBtn" aria-label="Toggle Bright/Dark Mode">
+                <!-- Moon icon default -->
+                <svg id="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                <!-- Sun icon hidden -->
+                <svg id="sun" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </div>
+
+            <div class="form-header">
+                <h2>Partner Portal</h2>
+                <p>Enter your details safely to proceed</p>
+            </div>
+
+            <form id="proLoginForm">
+                <div class="inputs-grid">
+                    <div class="input-group full-width">
+                        <label for="name">Legal Name</label>
+                        <input type="text" id="name" class="input-field" placeholder="John Doe" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="email">Business Email</label>
+                        <input type="email" id="email" class="input-field" placeholder="contact@shop.com" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="phone">Phone Contact</label>
+                        <input type="tel" id="phone" class="input-field" placeholder="+91 XXXX XXXXX" required>
+                    </div>
+                </div>
+
+                <div class="input-group full-width" style="margin-bottom: 0.5rem;">
+                    <label>Primary Focus</label>
+                </div>
+                
+                <div class="choice-container">
+                    <div class="choice-card" data-val="Product">
+                        <span class="icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        </span>
+                        <strong>Product Based</strong>
+                        <span>Retailers & Inventory</span>
+                    </div>
+                    <div class="choice-card" data-val="Service">
+                        <span class="icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        </span>
+                        <strong>Service Based</strong>
+                        <span>Consultants & Agencies</span>
+                    </div>
+                </div>
+                <input type="hidden" id="bizType" required>
+
+                <div class="input-group full-width" style="margin-bottom: 1.5rem;">
+                    <label for="gstin">GSTIN <span>(Optional)</span></label>
+                    <input type="text" id="gstin" class="input-field" placeholder="e.g. 29GGGGG1314R9Z6">
+                </div>
+
+                <button type="submit" class="btn-submit" id="loginBtn">Authenticate and Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript interactivity -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            /* --- Theme Toggling --- */
+            const root = document.documentElement;
+            const themeBtn = document.getElementById('themeBtn');
+            const moon = document.getElementById('moon');
+            const sun = document.getElementById('sun');
+            
+            // Check saved theme
+            const savedTheme = localStorage.getItem('pro-theme') || 'light';
+            setMode(savedTheme);
+
+            themeBtn.addEventListener('click', () => {
+                const isLight = root.getAttribute('data-theme') === 'light';
+                setMode(isLight ? 'dark' : 'light');
+            });
+
+            function setMode(mode) {
+                root.setAttribute('data-theme', mode);
+                localStorage.setItem('pro-theme', mode);
+                if(mode === 'dark') {
+                    moon.style.display = 'none';
+                    sun.style.display = 'block';
+                } else {
+                    moon.style.display = 'block';
+                    sun.style.display = 'none';
+                }
+            }
+
+            /* --- Form Logic --- */
+            const cards = document.querySelectorAll('.choice-card');
+            const hiddenType = document.getElementById('bizType');
+
+            cards.forEach(card => {
+                card.addEventListener('click', () => {
+                    // removing active bounce from all
+                    cards.forEach(c => c.classList.remove('active'));
+                    // add to current
+                    card.classList.add('active');
+                    hiddenType.value = card.getAttribute('data-val');
+                });
+            });
+
+            const form = document.getElementById('proLoginForm');
+            const btn = document.getElementById('loginBtn');
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                if(!hiddenType.value) {
+                    alert('Please select Product or Service based focus area.');
+                    return;
+                }
+
+                // Animate Button
+                btn.classList.add('loading');
+                
+                // Form Data gathering
+                const data = {
+                    name: document.getElementById('name').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    type: hiddenType.value,
+                    gstin: document.getElementById('gstin').value || 'Skipped'
+                };
+
+                // Simulate processing API call
+                setTimeout(() => {
+                    btn.classList.remove('loading');
+                    alert(`Access Granted!\n\nWelcome ${data.name}\nType: ${data.type} Account\nGSTIN: ${data.gstin}`);
+                    
+                    // Add success bounce animation to wrapper
+                    const wrapper = document.getElementById('loginWrapper');
+                    wrapper.style.animation = 'none'; // reset
+                    void wrapper.offsetWidth; // trigger reflow
+                    wrapper.style.transform = 'scale(1.02)';
+                    setTimeout(() => wrapper.style.transform = 'scale(1)', 200);
+
+                }, 1500);
+            });
+
+        });
+    </script>
+</body>
+</html>
